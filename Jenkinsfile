@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     stages {
@@ -14,9 +13,18 @@ pipeline {
         stage('Python Setup') {
             steps {
                 sh '''
-                    python3 --version
-                    python3 -m venv venv
-                    venv/bin/pip install --upgrade pip
+                    echo "Checking uv..."
+                    uv --version
+
+                    echo "Installing Python 3.12..."
+                    uv python install 3.12
+
+                    echo "Creating virtual environment..."
+                    rm -rf venv
+                    uv venv --python 3.12 venv
+
+                    echo "Checking Python version..."
+                    venv/bin/python --version
                 '''
             }
         }
@@ -24,8 +32,14 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    venv/bin/pip install -r requirements.txt
-                    venv/bin/pip install gunicorn
+                    echo "Upgrading pip..."
+                    uv pip install --python venv/bin/python --upgrade pip
+
+                    echo "Installing project dependencies..."
+                    uv pip install --python venv/bin/python -r requirements.txt
+
+                    echo "Installing Gunicorn..."
+                    uv pip install --python venv/bin/python gunicorn
                 '''
             }
         }
@@ -33,6 +47,7 @@ pipeline {
         stage('Django Check') {
             steps {
                 sh '''
+                    echo "Checking Django configuration..."
                     venv/bin/python manage.py check
                 '''
             }
@@ -41,6 +56,7 @@ pipeline {
         stage('Database Migration') {
             steps {
                 sh '''
+                    echo "Running database migrations..."
                     venv/bin/python manage.py migrate
                 '''
             }
@@ -49,6 +65,7 @@ pipeline {
         stage('Collect Static Files') {
             steps {
                 sh '''
+                    echo "Collecting static files..."
                     venv/bin/python manage.py collectstatic --noinput
                 '''
             }
@@ -56,19 +73,23 @@ pipeline {
 
         stage('Deployment') {
             steps {
-                echo 'Django application deployment completed'
+                echo 'Django application build and validation completed successfully.'
+                echo 'Gunicorn is installed. Application service deployment is not configured yet.'
             }
         }
     }
 
     post {
         success {
-            echo 'Django application pipeline successful!'
+            echo 'SUCCESS: Django Jenkins pipeline completed!'
         }
 
         failure {
-            echo 'Django application pipeline failed!'
+            echo 'FAILURE: Django Jenkins pipeline failed. Check the console output.'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
-
