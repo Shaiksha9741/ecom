@@ -14,7 +14,7 @@ pipeline {
         // 1. Checkout source code
         stage('Checkout') {
             steps {
-                git branch: 'main',
+                git branch: 'deplyment',
                     url: 'https://github.com/Shaiksha9741/ecom.git -b deplyment'
             }
         }
