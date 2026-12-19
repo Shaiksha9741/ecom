@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-7z48pt(mnz16a#zdsrcefrj^26mwi+_p&!2*1qq5sno*m33$ol
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['myecommerce.com', '43.204.101.8', '127.0.0.1', 'localhost', '3.26.167.32']
+ALLOWED_HOSTS = ['myecommerce.com', '43.204.101.8', '127.0.0.1', 'localhost', '3.26.167.32','15.135.75.183']
 
 
 # Application definition
