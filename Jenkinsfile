@@ -1,7 +1,7 @@
 pipeline {
 
     agent {
-        label 'django-deploy'
+        label 'tomcat-agent'
     }
 
     environment {
